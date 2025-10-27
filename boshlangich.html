@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnlyEnglish | Boshlang‘ich Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      color: #002244;
+    }
+    .quiz-container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 500px;
+      padding: 25px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      color: #007bff;
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+    .timer {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: #007bff;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 25px 0 15px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      background: #f0f8ff;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .option:hover {
+      background: #e1f2ff;
+      border-color: #007bff;
+    }
+    .option.selected {
+      background: #007bff;
+      color: white;
+      border-color: #0056b3;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 25px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      display: none;
+      margin-top: 20px;
+    }
+    .result h2 {
+      font-size: 1.4rem;
+      color: #007bff;
+    }
+    .score {
+      font-size: 1.2rem;
+      margin-top: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .quiz-container { padding: 20px; border-radius: 15px; }
+      h1 { font-size: 1.5rem; }
+      .question { font-size: 1.05rem; }
+      button { width: 100%; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div class="timer" id="timer">05:00</div>
+    <h1>Boshlang‘ich Test</h1>
+    <div id="quiz">
+      <div class="question" id="question">Loading...</div>
+      <div class="options" id="options"></div>
+      <button id="nextBtn">Next</button>
+    </div>
+    <div class="result" id="result">
+      <h2>Test yakunlandi! 🎉</h2>
+      <div class="score" id="score"></div>
+      <button onclick="restartQuiz()">Restart</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {question:"1. 'A' va 'An' artikllari qachon ishlatiladi?",options:["Faqat ko‘plikda ishlatiladi.","Umumiy yoki birinchi marta aytilayotgan narsalar uchun.","Faqat otlardan oldin.","Faqat ismlardan oldin."],answer:1},
+      {question:"2. 'There is' va 'There are' qachon ishlatiladi?",options:["'There is' – birlik, 'There are' – ko‘plik uchun.","'There is' – ko‘plik, 'There are' – birlik uchun.","Ikkalasi ham vaqt bildiradi.","Faqat joy bildiradi."],answer:0},
+      {question:"3. 'Some' va 'Any' farqi nimada?",options:["'Some' inkor gaplarda, 'Any' ijobiy gaplarda.","'Some' so‘roq gaplarda, 'Any' ijobiy gaplarda.","'Some' ijobiy gaplarda, 'Any' inkor va so‘roq gaplarda.","Ikkalasi bir xil ishlatiladi."],answer:2},
+      {question:"4. 'To be' fe'li nimani bildiradi?",options:["Egalikni.","Kim yoki nima ekanligimizni.","Joylashuvni.","Harakatni."],answer:1},
+      {question:"5. 'Have got' va 'Has got' qachon ishlatiladi?",options:["Egalikni ifodalash uchun.","Fe’l zamonini ko‘rsatish uchun.","So‘roq gaplarda.","Sifatlar bilan."],answer:0},
+      {question:"6. 'This' va 'These' qachon ishlatiladi?",options:["'This' – ko‘plik, 'These' – birlik.","'This' – yaqin narsalar uchun, 'These' – ko‘plik uchun.","Ikkalasi ham uzoq narsalar uchun.","Faqat joy bildiradi."],answer:1},
+      {question:"7. 'Can' fe’li nimani bildiradi?",options:["Imkoniyat yoki ruxsatni.","Kelajak zamonni.","Egalikni.","O‘tgan zamonni."],answer:0},
+      {question:"8. 'He', 'She', 'It' so‘zlari nima?",options:["Fe’llar.","Olmoshlar.","Artikllar.","Sifatlar."],answer:1},
+      {question:"9. 'They are students' degani nima?",options:["Ular o‘quvchi.","U o‘quvchi.","Biz o‘quvchimiz.","Men o‘quvchiman."],answer:0},
+      {question:"10. 'What is your name?' tarjimasi:",options:["Isming nima?","Sen qaerdansan?","Yoshing nechada?","Bu nima?"],answer:0},
+      {question:"11. 'I am fine, thank you' degani:",options:["Men yaxshi, rahmat.","Men yomonman.","Men charchadim.","Rahmat, yo‘q."],answer:0},
+      {question:"12. 'She has a cat' degani:",options:["U mushukni yoqtiradi.","U mushukka ega.","U mushukka yordam beradi.","U mushuk sotadi."],answer:1},
+      {question:"13. 'In the morning' degani:",options:["Ertalab.","Kechqurun.","Tunda.","Kunduzi."],answer:0},
+      {question:"14. 'Go to school' nimani anglatadi?",options:["Maktabga borish.","Maktabdan chiqish.","Uyga qaytish.","Dars qilish."],answer:0},
+      {question:"15. 'How old are you?' tarjimasi:",options:["Sen nechadasan?","Isming nima?","Qaerda yashaysan?","Nima qilyapsan?"],answer:0},
+      {question:"16. 'We are happy' degani:",options:["Biz baxtlimiz.","Ular xafa.","Men charchadim.","U baxtli."],answer:0},
+      {question:"17. 'I like apples' degani:",options:["Men olma yoqtiraman.","Men olma yemasman.","U olma yoqtiradi.","Men olmani yoqtirmayman."],answer:0},
+      {question:"18. 'Do you speak English?' tarjimasi:",options:["Sen inglizcha gapirasanmi?","U inglizcha gapiradi.","Men inglizcha gapiraman.","Biz inglizchani o‘rganamiz."],answer:0},
+      {question:"19. 'Good morning' qachon aytiladi?",options:["Ertalab.","Kechqurun.","Tunda.","Xayrlashayotganda."],answer:0},
+      {question:"20. 'My mother is a teacher' degani:",options:["Mening onam o‘qituvchi.","Mening onam shifokor.","Mening onam o‘quvchi.","Mening onam talaba."],answer:0}
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let time = 300; // 5 daqiqa
+    const timerElement = document.getElementById('timer');
+    const questionElement = document.getElementById('question');
+    const optionsElement = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const result = document.getElementById('result');
+    const scoreElement = document.getElementById('score');
+    const quiz = document.getElementById('quiz');
+
+    function startTimer() {
+      const countdown = setInterval(() => {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        time--;
+
+        if (time < 0) {
+          clearInterval(countdown);
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionElement.textContent = q.question;
+      optionsElement.innerHTML = "";
+      q.options.forEach((option, index) => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.textContent = option;
+        div.onclick = () => selectOption(index);
+        optionsElement.appendChild(div);
+      });
+    }
+
+    function selectOption(index) {
+      document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+      const selected = document.querySelectorAll('.option')[index];
+      selected.classList.add('selected');
+      selected.dataset.selected = true;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const selected = document.querySelector('.option.selected');
+      if (!selected) return alert("Iltimos, javobni tanlang!");
+      const index = Array.from(optionsElement.children).indexOf(selected);
+      if (index === questions[currentQuestion].answer) score++;
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    });
+
+    function endQuiz() {
+      quiz.style.display = "none";
+      result.style.display = "block";
+      const percent = Math.round((score / questions.length) * 100);
+      scoreElement.innerHTML = `To‘g‘ri javoblar: <b>${score}/${questions.length}</b> <br> Foiz: <b>${percent}%</b>`;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      time = 300;
+      result.style.display = "none";
+      quiz.style.display = "block";
+      loadQuestion();
+      startTimer();
+    }
+
+    loadQuestion();
+    startTimer();
+  </script>
+</body>
+</html>

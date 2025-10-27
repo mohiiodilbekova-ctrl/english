@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simo Dictionary — Vocabulary (All topics)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --g1:#66cc33; --g2:#ffe66d; --accent:#11401f; --muted:#234d2a;
+      --card:#ffffff; --glass: rgba(255,255,255,0.06);
+      --shadow: 0 12px 40px rgba(10,40,10,0.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Poppins",system-ui,Roboto,Arial;color:var(--muted);
+    background: linear-gradient(135deg,#aaff66,#aaff66);
+      -webkit-font-smoothing:antialiased; display:flex; justify-content:center; padding:16px 8px;}
+    .app{width:min(1200px,100%); background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,1));
+      border-radius:16px; padding:16px; box-shadow:var(--shadow); border:1px solid rgba(0,0,0,0.04); position:relative; overflow:hidden}
+    /* animated background elements */
+    .leaf-wrap{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+    .leaf{position:absolute; width:160px; height:160px; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), transparent 30%), linear-gradient(135deg,#ccff99,#99ff66);
+      border-radius:40px; filter:blur(8px) saturate(1.2); opacity:0.9; transform:rotate(0deg); mix-blend-mode:overlay}
+    .leaf.l1{left:-8%; top:10%; animation:float1 18s ease-in-out infinite}
+    .leaf.l2{right:-6%; bottom:8%; width:220px; height:220px; animation:float2 20s ease-in-out infinite}
+    @keyframes float1{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6%) rotate(8deg)}100%{transform:translateY(0) rotate(0)}}
+    @keyframes float2{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8%) rotate(-10deg)}100%{transform:translateY(0) rotate(0)}}
+
+    header{display:flex; flex-direction:column; gap:12px; position:relative; z-index:2}
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#aaff66,#fff25a); display:grid;place-items:center; font-weight:800; color:var(--accent); font-size:16px; box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .title h1{margin:0;font-size:18px;color:var(--accent)} .title p{margin:2px 0 0;font-size:12px;color:#3f6b48}
+
+    .controls{display:flex; flex-direction:column; gap:10px; align-items:stretch; width:100%}
+    .search{background:#fff;padding:10px 12px;border-radius:10px;display:flex;gap:8px;align-items:center;border:1px solid #f0f7e6; width:100%}
+    .search input{border:0;outline:0;font-size:16px;width:100%;background:transparent}
+    .controls .btn{padding:12px 16px;border-radius:10px;border:0;background:linear-gradient(90deg,#a8ff4d,#ffd54d);font-weight:700;cursor:pointer;color:#123d17;box-shadow:0 8px 18px rgba(30,120,30,0.06); width:100%; font-size:16px}
+
+    .grid{display:grid; grid-template-columns:1fr; gap:12px; margin-top:18px; position:relative; z-index:2}
+    .card{background:var(--card); padding:14px;border-radius:12px; box-shadow:0 8px 24px rgba(20,60,20,0.04); border:1px solid rgba(0,0,0,0.03); display:flex; flex-direction:column; gap:8px; min-height:120px}
+    .card h3{margin:0;color:var(--accent); font-size:16px} .card p{margin:0;font-size:13px;color:#486b45}
+    .meta{display:flex; align-items:center; gap:8px; margin-top:auto}
+    .tag{background:linear-gradient(90deg,#f0fff0,#fff8d6); padding:6px 10px;border-radius:999px;font-weight:700;color:#2f6b36;font-size:12px}
+    .open{margin-left:auto;background:linear-gradient(90deg,#66ff66,#ffe66d); border:0;padding:8px 10px;border-radius:10px;font-weight:800;color:#0f3d18; cursor:pointer; font-size:14px}
+
+    /* panel */
+    .panel{position:fixed; top:0; left:0; right:0; bottom:0; background:#fff; z-index:40; overflow:auto; transform:translateY(100%); opacity:0; pointer-events:none; transition:all .3s ease}
+    .panel.show{opacity:1; transform:translateY(0); pointer-events:auto}
+    .panel-content{max-height:100vh; overflow-y:auto; padding:16px}
+    .panel h3{margin:0 0 6px;color:var(--accent); font-size:20px} .panel .sub{font-size:14px;color:#47764a;margin-bottom:12px}
+    .word-list{display:grid; gap:8px}
+    .word-item{display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:10px; background:linear-gradient(180deg,#fff,#fbfff0); border:1px solid rgba(0,0,0,0.03)}
+    .word-item b{color:#123e1a; font-size:16px}
+    .word-item small{display:block;color:#3f6b48;font-size:13px}
+    .panel .flash{background:linear-gradient(180deg,#fffdf0,#f7fff0); padding:16px;border-radius:12px; border:1px solid rgba(0,0,0,0.03); box-shadow:0 10px 30px rgba(30,100,30,0.05); margin-bottom:16px}
+
+    .panel .controls{margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .btn.secondary{background:linear-gradient(90deg,#fff,#f0f0f0); color:#164b2b; border:1px solid rgba(0,0,0,0.04); font-size:14px}
+    footer{margin-top:18px; text-align:center; color:#2f6b48; font-size:13px}
+    
+    /* Mobile-specific improvements */
+    .panel-header{position:sticky; top:0; background:#fff; padding:16px; border-bottom:1px solid #f0f0f0; z-index:10}
+    .panel-header .close-btn{position:absolute; top:16px; right:16px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--accent)}
+    
+    /* Tablet and desktop */
+    @media(min-width:768px){
+      header{flex-direction:row; justify-content:space-between; align-items:center}
+      .controls{flex-direction:row; align-items:center; width:auto}
+      .search{width:auto}
+      .controls .btn{width:auto}
+      .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+      .panel{position:fixed; right:22px; top:72px; width:min(620px,93%); max-height:80vh; background:#fff; border-radius:12px; padding:16px; box-shadow:0 30px 80px rgba(10,30,10,0.14); transform:translateY(6px) scale(.98)}
+      .panel.show{transform:translateY(0) scale(1)}
+      .panel-content{max-height:none; padding:0}
+      .panel-header{position:static; padding:0; border-bottom:none}
+      .panel-header .close-btn{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="leaf-wrap" aria-hidden="true">
+    <div class="leaf l1"></div>
+    <div class="leaf l2"></div>
+  </div>
+
+  <main class="app" role="main" aria-labelledby="main-title">
+    <header>
+      <div class="brand">
+        <div class="logo">Simo</div>
+        <div class="title"><h1 id="main-title">Simo Dictionary — Vocabulary</h1></div>
+      </div>
+
+      <div class="controls">
+        <div class="search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#527a56" stroke-width="1.4" stroke-linecap="round"/><circle cx="11" cy="11" r="6" stroke="#527a56" stroke-width="1.4"/></svg><input id="search" placeholder="Search word or Uzbek..." /></div>
+        <button class="btn" id="exportAll">Export visible as CSV</button>
+      </div>
+    </header>
+
+    <section class="grid" id="categories" aria-label="Categories">
+      <!-- cards by JS -->
+    </section>
+
+    <aside class="panel" id="panel" aria-hidden="true">
+      <div class="panel-header">
+        <div class="panel-head">
+          <h3 id="panel-title">Category</h3>
+          <div class="sub" id="panel-sub">items</div>
+        </div>
+        <button class="close-btn" id="closePanel">×</button>
+      </div>
+      
+      <div class="panel-content">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between; margin-bottom:16px">
+          <div>
+            <label style="font-weight:700;color:#3f6b40">View:</label>
+            <select id="viewMode" style="padding:6px;border-radius:8px;border:1px solid #eef9e6">
+              <option value="list">List</option>
+              <option value="flash">Flashcards</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="exportBtn" class="btn secondary">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="panel-content-inner" style="margin-top:12px"></div>
+
+        <footer>Audio: SpeechSynthesis API ishlatiladi. Brauzeringiz uni qo'llab-quvvatlashini tekshiring.</footer>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    // Muammo: DATA obyekti to'g'ri yaratilmayapti
+    // Avval RAW ma'lumotlarni to'g'ri formatda yaratamiz
+    const RAW = {
+      "Family members": `
+mother|ona|n|My mother is kind.
+father|ota|n|His father is a teacher.
+sister|opa/uka|n|I have one sister.
+brother|aka/aka|n|My brother plays football.
+grandmother|buva|n|My grandmother tells stories.
+grandfather|bobo|n|His grandfather is retired.
+uncle|amad|n|My uncle lives in Samarkand.
+aunt|xola|n|Her aunt bakes bread.
+cousin|jiyan|n|My cousins visit often.
+niece|jiyan qiz|n|She is my niece.
+nephew|jiyan o'g'il|n|My nephew is small.
+stepmother|qaynota ona|n|He has a stepmother.
+stepfather|qaynota ota|n|Her stepfather is strict.
+half-brother|yarm aka|n|He has a half-brother.
+half-sister|yarm opa|n|Her half-sister studies medicine.
+partner|hamkor|n|They are life partners.
+spouse|xo'jayin/ayol|n|He introduced his spouse.
+child|bola|n|They have one child.
+children|bolalar|n|Children play in the park.
+son|o'g'il|n|Their son is five.
+daughter|qiz|n|Her daughter likes music.
+relative|qarindosh|n|We have many relatives.
+parent|ota-ona|n|Parents help their children.
+in-law|kelin/xotin|n|My mother-in-law cooks well.
+guardian|vasiy|n|The guardian signed the paper.
+ancestor|ajdod|n|Our ancestors came from the village.
+descendant|avlod|n|He is a descendant of poets.
+family tree|oilaviy daraxt|n|We drew our family tree.
+household|uy xo'jaligi|n|The household is busy.
+family reunion|oilaviy yig'ilish|n|We attend the family reunion.
+`,
+
+      
+"Animals and insects": `
+cat|mushuk|n|The cat sleeps on the sofa.
+dog|it|n|She walks the dog.
+cow|sigir|n|The cow gives milk.
+sheep|qo'y|n|Sheep graze in the field.
+goat|echki|n|The goat climbed the hill.
+horse|ot|n|The horse runs fast.
+pig|cho'chqa|n|The pig is on the farm.
+chicken|tovuq|n|The chicken lays eggs.
+duck|o'rdak|n|The duck swims.
+goose|o'ka|n|The goose guards the yard.
+rabbit|quyon|n|A rabbit ate the carrot.
+mouse|sichqon|n|A mouse hid in the box.
+rat|sichqoncha|n|There was a rat in the barn.
+butterfly|kapalak|n|A butterfly landed on a flower.
+bee|ari|n|Bees make honey.
+ant|kapalakcha|n|An ant carried a seed.
+spider|o'rgimchak|n|A spider made a web.
+cockroach|tarakan|n|A cockroach ran away.
+beetle|xashak|n|We found a beetle.
+moth|moth|n|A moth flew to the lamp.
+cricket|cricket|n|Crickets sing at night.
+frog|baqa|n|The frog jumped into the pond.
+toad|toad|n|A toad sat on the stone.
+lizard|tokcha|n|A lizard warmed on the wall.
+snake|ilon|n|He saw a snake in the field.
+eel|mag'iz|n|The eel swims in the river.
+owl|bayqush|n|An owl hoots at night.
+parrot|jo'ja|n|A parrot can mimic sounds.
+squirrel|squirrel|n|The squirrel climbed the tree.
+hamster|hamster|n|A hamster runs in the wheel.
+`,
+      
+"Food": `
+bread|non|n|She bought fresh bread.
+butter|saryog'|n|Spread butter on toast.
+cheese|pishloq|n|I like cheese sandwiches.
+milk|suti|n|Milk is good for children.
+egg|tuxum|n|Boiled egg for breakfast.
+apple|olma|n|An apple a day is healthy.
+banana|banan|n|Banana is sweet.
+orange|apelsin|n|Juice from orange.
+grape|uzum|n|Grapes are juicy.
+meat|go'sht|n|They cooked meat stew.
+chicken (food)|tovuq go'shti|n|We roasted chicken.
+fish|baliq|n|Grilled fish for dinner.
+rice|guruch|n|They cook rice.
+pasta|makaron|n|Pasta with sauce.
+soup|sho'rva|n|Warm soup is comforting.
+salad|salat|n|She made a salad.
+vegetable|sabzavot|n|Eat a lot of vegetables.
+fruit|meva|n|Fruit is healthy.
+sugar|shakar|n|Don't eat too much sugar.
+salt|tuz|n|Add a pinch of salt.
+pepper|murch|n|Black pepper tastes spicy.
+oil|yog'|n|Use olive oil.
+vinegar|sirke|n|Add some vinegar.
+sandwich|sendvich|n|Make a ham sandwich.
+dessert|shirinlik|n|We had a sweet dessert.
+cake|tort|n|Birthday cake with candles.
+chocolate|shokolad|n|Chocolate melts in the mouth.
+ice cream|muzqaymoq|n|They ate ice cream.
+tea|choy|n|A cup of tea, please.
+coffee|qahva|n|He drinks coffee in the morning.
+`,
+"Weather": `
+sunny|quyoshli|adj|It is sunny today.
+cloudy|bulutli|adj|The sky is cloudy.
+rain|yomg'ir|n|Rain started in the afternoon.
+showers|yomg'irlar|n|Light showers this evening.
+storm|bo'ron|n|The storm was strong.
+thunder|momaqaldiroq|n|We heard thunder last night.
+lightning|chaqmoq|n|Lightning lit the sky.
+snow|qor|n|Snow covered the fields.
+hail|dolcha|n|Hail damaged the crops.
+windy|shamolli|adj|It is windy by the sea.
+breeze|shabada|n|A cool breeze arrived.
+fog|tuman|n|The morning fog was thick.
+mist|tumancha|n|Mist on the river.
+temperature|harorat|n|The temperature dropped.
+humidity|namlik|n|High humidity today.
+forecast|ob-havo bashorati|n|Check the weather forecast.
+climate|iqlim|n|The climate is mild.
+heatwave|issiq to'lqin|n|A heatwave hit the city.
+cold|sovuq|adj|It gets cold at night.
+freezing|muzlatuvchi|adj|Freezing temperatures expected.
+drizzle|yarim yomg'ir|n|A light drizzle began.
+sunrise|quyosh chiqishi|n|Sunrise at six.
+sunset|quyosh botishi|n|Beautiful sunset tonight.
+stormy|bo'ronli|adj|Stormy weather approaching.
+gale|shamol shiddati|n|A gale uprooted trees.
+tornado|tornada|n|A tornado is dangerous.
+monsoon|musson|n|Monsoon rains come yearly.
+drought|qurg'oqchilik|n|Drought hurts the crops.
+uv index|UV indeksi|n|Check the UV index.
+`,
+      
+
+"Adjectives": `
+big|katta|adj|They live in a big house.
+small|kichik|adj|A small dog slept.
+beautiful|go'zal|adj|A beautiful garden bloomed.
+ugly|xunuk|adj|She dislikes the ugly design.
+young|yosh|adj|A young student arrived.
+old|qari|adj|An old tree stands there.
+happy|baxtli|adj|They are happy today.
+sad|xafa|adj|He felt sad yesterday.
+fast|tez|adj|A fast runner won.
+slow|sekin|adj|Take slow steps.
+hot|issiq|adj|The coffee is hot.
+cold|sovuq|adj|Cold water refreshes.
+cheap|arzon|adj|This shirt is cheap.
+expensive|qimmat|adj|Expensive shoes cost a lot.
+clean|toza|adj|Keep your room clean.
+dirty|kir|adj|The floor is dirty.
+heavy|og'ir|adj|The box is heavy.
+light|yengil|adj|Hold the light bag.
+easy|oson|adj|This problem is easy.
+difficult|qiyin|adj|A difficult task awaits.
+interesting|qiziqarli|adj|An interesting book.
+boring|zerikarli|adj|A boring lecture.
+friendly|do'stona|adj|A friendly neighbor.
+rude|jad|adj|Don't be rude to others.
+nice|yoqimli|adj|She has a nice voice.
+polite|odobli|adj|Be polite to the guests.
+curious|qiziquvchan|adj|A curious child asks many questions.
+generous|saxiy|adj|A generous gift was given.
+`,
+
+"Compound nouns": `
+toothbrush|tish cho'tkasi|n|I bought a new toothbrush.
+bus stop|avtobus bekati|n|Meet me at the bus stop.
+swimming pool|suv havzasi|n|The hotel has a swimming pool.
+coffee shop|qahvaxon|n|Let's go to the coffee shop.
+post office|pochta|n|Send it at the post office.
+book shelf|kitob javoni|n|Put books on the bookshelf.
+wash machine|kir yuvish mashinasi|n|The washing machine is broken.
+breakfast table|nonushta stoli|n|Sit at the breakfast table.
+toothpaste tube|tish pastasi tube|n|Squeeze the toothpaste tube.
+school bag|maktab sumkasi|n|Place the school bag here.
+train station|poyezd bekati|n|The train station is busy.
+traffic light|yo'l chirog'i|n|Wait for the traffic light.
+phone number|telefon raqam|n|Give me your phone number.
+shopping mall|savdo markazi|n|We walked to the shopping mall.
+water bottle|suv idish|n|Bring a water bottle.
+bedroom door|yotoq eshigi|n|Close the bedroom door.
+chocolate cake|shokolad torti|n|Slice the chocolate cake.
+dinner plate|kechki taom idishi|n|Place the dinner plate.
+air conditioner|kondeyshn|n|Turn on the air conditioner.
+credit card|kredit karta|n|Pay with a credit card.
+passport control|pasport nazorati|n|Pass passport control.
+parking lot|avtomashina parkovkasi|n|The parking lot is full.
+laptop bag|noutbuk sumkasi|n|Carry the laptop bag.
+movie theater|kino teatr|n|We went to the movie theater.
+garden gate|bog' darvozasi|n|Open the garden gate.
+study room|o'qish xonasi|n|The study room is quiet.
+dining table|ovqat stoli|n|Gather around the dining table.
+fire alarm|yong'in signalizatsiyasi|n|The fire alarm rang.
+first aid|birinchi yordam|n|We need first aid kit.
+shopping list|savat ro'yxati|n|Check your shopping list.
+`,
+"Cinema": `
+movie|film|n|Let's watch a movie tonight.
+actor|aktyor|n|The actor won an award.
+actress|aktyor ayol|n|The actress performed well.
+director|rejissor|n|The director filmed a new scene.
+screenplay|ssenariy|n|The screenplay is impressive.
+producer|ishlab chiqaruvchi|n|The producer funded the film.
+genre|janr|n|What is your favorite genre?
+trailer|treyler|n|Watch the trailer online.
+box office|kinoteatr savdosi|n|The movie broke the box office.
+soundtrack|soundtrek|n|The soundtrack is beautiful.
+cinema hall|kino zali|n|We booked seats in the cinema hall.
+subtitles|sarlavha|n|Turn on the subtitles.
+blockbuster|blokboster|n|A summer blockbuster released.
+indie film|mustaqil film|n|An indie film premiered.
+cast|rol ijrochilari|n|The cast included many stars.
+scene|sahna|n|That scene was intense.
+camera|kamera|n|The camera angle was perfect.
+editing|montaj|n|Editing improved the pace.
+special effects|maxsus effektlar|n|Special effects were impressive.
+cinematography|kino suratga olish|n|Cinematography was stunning.
+premiere|premyera|n|The premiere had many guests.
+review|taqriz|n|Read the review online.
+sequel|davomi|n|They announced a sequel.
+prequel|oldingi qismi|n|The prequel explains the backstory.
+lead role|bosh rol|n|He played the lead role.
+supporting role|qo'llab-quvvatlovchi rol|n|She had a supporting role.
+audition|sinov|n|He attended the audition.
+award|mukofot|n|They received an award.
+festival|festival|n|The film won at the festival.
+` ,
+"Jobs": `
+teacher|o'qituvchi|n|My sister is a teacher.
+doctor|shifokor|n|See a doctor if you are ill.
+nurse|hamshira|n|The nurse helps patients.
+engineer|muhandis|n|He is an engineer.
+accountant|buxgalter|n|An accountant checks the books.
+chef|oshpaz|n|The chef prepares meals.
+waiter|ofitsiant|n|The waiter brought the menu.
+driver|haydovchi|n|A driver takes passengers.
+pilot|uchuvchi|n|The pilot flies the plane.
+artist|san'atkor|n|An artist paints pictures.
+musician|musiqachi|n|A musician plays the guitar.
+lawyer|advokat|n|A lawyer gives advice.
+police officer|politsiyachi|n|A police officer keeps order.
+firefighter|yong'in o'chiruvchi|n|Firefighters answer calls.
+account manager|hisob boshqaruvchisi|n|The account manager met clients.
+scientist|olim|n|A scientist conducts research.
+architect|arxitektor|n|The architect designed the building.
+electrician|elektrik|n|An electrician fixes wiring.
+plumber|santexnik|n|Call a plumber for leaks.
+farmer|fermer|n|The farmer tends crops.
+mechanic|mexanik|n|A mechanic repairs cars.
+receptionist|resepshion|n|The receptionist answers calls.
+journalist|jurnalist|n|A journalist writes articles.
+pharmacist|dorixonachi|n|Pharmacists dispense medicines.
+manager|menejer|n|The manager runs the team.
+salesperson|sotuvchi|n|A salesperson helps customers.
+consultant|maslahatchi|n|A consultant gives expert advice.
+entrepreneur|tadbirkor|n|An entrepreneur starts a business.
+intern|stajyor|n|An intern learns on the job.
+`,
+"Time": `
+morning|ertalab|n|I run every morning.
+afternoon|tushdan keyin|n|We study in the afternoon.
+evening|kechqurun|n|They dine in the evening.
+night|tun|n|Night is quiet.
+today|bugun|adv|I am busy today.
+yesterday|kecha|adv|We met yesterday.
+tomorrow|ertaga|adv|See you tomorrow.
+week|hafta|n|Plan for next week.
+month|oy|n|Pay bills each month.
+year|yil|n|Happy New Year!
+decade|o'n yil|n|He lived here for a decade.
+century|asr|n|A century is long.
+schedule|jadval|n|Check your schedule.
+deadline|muddati|n|The deadline approaches.
+occasionally|vaqti-vaqti bilan|adv|She visits occasionally.
+frequently|tez-tez|adv|We meet frequently.
+usually|odatda|adv|I usually exercise.
+rarely|kamdan-kam|adv|He rarely eats out.
+always|doimo|adv|She always smiles.
+never|hech qachon|adv|I never smoke.
+soon|tez orada|adv|It will happen soon.
+later|keyinroq|adv|Call me later.
+early|erta|adv|Arrive early for class.
+late|kech|adv|Don't be late.
+instant|lahza|n|An instant decision.
+moment|lahza|n|Wait a moment.
+period|davr|n|A period of study.
+era|davr|n|A new era began.
+timeline|vaqt jadvali|n|Check the project timeline.
+`,
+"The body": `
+head|bosh|n|He hurt his head.
+hair|soch|n|She has long hair.
+eye|ko'z|n|I see with my eyes.
+ear|quloq|n|Listen with both ears.
+nose|burun|n|Smell with your nose.
+mouth|og'iz|n|Open your mouth.
+tooth|tish|n|Brush your teeth.
+tongue|til|n|Taste with your tongue.
+neck|bo'yin|n|Wear a scarf around the neck.
+shoulder|yelka|n|Carry it on your shoulder.
+arm|qo'l|n|She raised her arm.
+elbow| tirsak|n|Bend your elbow.
+hand|qo'l|n|Wash your hands.
+finger|barmoq|n|Count on your fingers.
+chest|ko'krak|n|He has a pain in his chest.
+stomach|qorin|n|My stomach hurts.
+back|orqa|n|Sit up straight to avoid back pain.
+hip|son|n|Move your hip carefully.
+leg|oyoqlar|n|Run with strong legs.
+knee|tizza|n|Bend your knee.
+foot|oyoq|n|Wear comfortable shoes on your feet.
+toe|oyoq barmog'i|n|The toe was injured.
+skin|teri|n|Take care of your skin.
+bone|suyak|n|A broken bone needs treatment.
+muscle|mushak|n|Stretch your muscles.
+vein|tomir|n|Blood flows through veins.
+artery|arteriya|n|Arteries carry oxygenated blood.
+heart|yurak|n|The heart beats constantly.
+brain|miya|n|The brain controls the body.
+`,
+"Transport": `
+car|mashina|n|They bought a new car.
+bus|avtobus|n|Take the bus downtown.
+train|poyezd|n|The train is late.
+subway|metro|n|Take the subway to the center.
+tram|tramvay|n|A tram stops here.
+bicycle|velosiped|n|Ride a bicycle for exercise.
+motorbike|mototsikl|n|He rides a motorbike.
+taxi|taksi|n|Call a taxi to the airport.
+plane|samolyot|n|The plane departs at noon.
+airport|aeroport|n|Arrive early at the airport.
+station|stansiya|n|Meet at the station.
+harbour|port|n|The ship left the harbour.
+ship|kema|n|A large ship sailed away.
+ferry|parom|n|The ferry crosses the river.
+road|yo'l|n|The road is busy.
+highway|avtomagistral|n|Drive on the highway.
+traffic|tirbandlik|n|Traffic was heavy.
+license|haydovchilik guvohnomasi|n|He renewed his license.
+parking|parkovka|n|Find parking nearby.
+seatbelt|xavfsizlik kamar|n|Fasten your seatbelt.
+checkpoint|nazorat punkti|n|Pass the checkpoint quickly.
+wheel|g'altak|n|Turn the wheel gently.
+engine|dvigatel|n|The engine is loud.
+fuel|yoqilg'i|n|Fill up the fuel tank.
+brake|tormoz|n|Press the brake smoothly.
+clutch|tishli uzatish|n|Use the clutch carefully.
+gearbox|uzatmalar qutisi|n|Change the gearbox when needed.
+vehicle|transport vositasi|n|A vehicle approached.
+commute|yo'l|v|I commute by train daily.
+`,
+
+      "Phrasal Verbs": `
+get up|turmoq|phrv|I get up at 7 every day.
+wake up|uyg'onmoq|phrv|Wake up early on weekdays.
+look after|parvarish qilmoq|phrv|She looks after the baby.
+look for|qidirish|phrv|I am looking for my keys.
+look forward to|intizorlik bilan kutmoq|phrv|I look forward to the weekend.
+give up|taslim bo'lmoq|phrv|Don't give up trying.
+give away|bepul berish|phrv|They gave away old books.
+put on|kiymoq|phrv|Put on your coat.
+take off|etib olish|phrv|Take off your shoes.
+turn on|yopmoq (elektr)|phrv|Turn on the light.
+turn off|o'chirmoq|phrv|Turn off the TV.
+pick up|olmoq|phrv|Pick up the phone.
+drop off|tushirmoq|phrv|Drop off the parcel.
+come back|qaytmoq|phrv|Come back soon.
+go out|chiqib ketmoq|phrv|We go out on Friday.
+break down|buzilmoq|phrv|The car broke down.
+bring up|tarbiyalamoq/mavzu ko'tarmoq|phrv|She brought up an interesting topic.
+call off|bekor qilmoq|phrv|They called off the match.
+carry on|davom ettirmoq|phrv|Carry on with your work.
+cut down|kamaytirmoq|phrv|Cut down on sugar.
+fill in|to'ldirmoq|phrv|Fill in the form.
+fill up|to'ldirmoq (to'liq)|phrv|Fill up the tank.
+find out|bilib olmoq|phrv|Find out the answer.
+get along|yaxshi munosabatda bo'lmoq|phrv|They get along well.
+get over|yengib o'tmoq|phrv|She got over the illness.
+give back|qaytarib bermoq|phrv|Give back the book.
+hang up|telefonni tugatish|phrv|He hung up the call.
+hold on|kutmoq|phrv|Hold on a moment.
+look out|ehtiyot bo'lmoq|phrv|Look out for cars.
+make up|yaratmoq/uzr so'rash|phrv|They made up after the fight.
+set up|tashkil etmoq|phrv|Set up the meeting.
+show up|paydo bo'lmoq|phrv|He showed up late.
+take care of|parvarish qilmoq|phrv|Take care of the plants.
+turn up|ko'tarilmoq/kelmoq|phrv|Turn up the volume.
+work out|ishlab chiqmoq/chiqmoq|phrv|We worked out a plan.
+write down|yozib qo'ymoq|phrv|Write down the phone number.
+`
+
+
+    };
+
+    // DATA obyektini yaratish
+    const DATA = {};
+    for (const cat in RAW) {
+      DATA[cat] = RAW[cat].split('\n').map(line => {
+        const parts = line.split('|').map(s => s.trim());
+        return {
+          word: parts[0] || '',
+          uz: parts[1] || '',
+          pos: parts[2] || '',
+          ex: parts[3] || ''
+        };
+      });
+    }
+
+    // DOM elementlari
+    const categoriesEl = document.getElementById('categories');
+    const panel = document.getElementById('panel');
+    const panelTitle = document.getElementById('panel-title');
+    const panelSub = document.getElementById('panel-sub');
+    const panelContent = document.getElementById('panel-content-inner');
+    const searchInput = document.getElementById('search');
+    const categoryOrder = Object.keys(DATA);
+
+    // Kartochkalarni yaratish
+    function renderCards() {
+      categoriesEl.innerHTML = '';
+      
+      categoryOrder.forEach(cat => {
+        const total = DATA[cat].length;
+        const sample = DATA[cat][0] && DATA[cat][0].ex ? DATA[cat][0].ex : '';
+        
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${cat}</h3>
+          <p>${sample}</p>
+          <div class="meta">
+            <span class="tag">${total} words</span>
+            <button class="open" data-cat="${cat}">Open</button>
+          </div>
+        `;
+        
+        categoriesEl.appendChild(card);
+      });
+
+      // Open tugmalariga event listener qo'shish
+      document.querySelectorAll('.open').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const category = e.target.getAttribute('data-cat');
+          openPanel(category);
+        });
+      });
+    }
+
+    // Paneln ochish
+    function openPanel(cat) {
+      currentCategory = cat;
+      panelTitle.textContent = cat;
+      panelSub.textContent = `${DATA[cat].length} words`;
+      showListView();
+      panel.classList.add('show');
+      panel.setAttribute('aria-hidden', 'false');
+    }
+
+    // Panelni yopish
+    document.getElementById('closePanel').addEventListener('click', () => {
+      panel.classList.remove('show');
+      panel.setAttribute('aria-hidden', 'true');
+    });
+
+    // List view ko'rsatish
+    function showListView() {
+      const list = getFiltered(currentCategory, searchInput.value);
+      filteredList = list;
+      panelContent.innerHTML = '';
+      
+      const container = document.createElement('div');
+      container.className = 'word-list';
+      
+      if (list.length === 0) {
+        container.innerHTML = '<p style="color:#6b8b63">So\'zlar topilmadi.</p>';
+      } else {
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'word-item';
+          div.innerHTML = `
+            <div>
+              <b>${item.word}</b>
+              <small>${item.uz} • ${item.pos}</small>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn play" data-word="${item.word}">🔊</button>
+              <button class="btn secondary ex" data-word="${item.word}">Example</button>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+      
+      panelContent.appendChild(container);
+
+      // Audio tugmalari
+      panelContent.querySelectorAll('.play').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const word = e.target.getAttribute('data-word');
+          speak(word);
+        });
+      });
+
+      // Example tugmalari
+      panelContent.querySelectorAll('.ex').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const word = e.target.getAttribute('data-word');
+          const obj = filteredList.find(x => x.word === word);
+          if (obj) showFlashcard(obj);
+        });
+      });
+    }
+
+    // Filtrlash funksiyasi
+    function getFiltered(category, query = '') {
+      const q = query.trim().toLowerCase();
+      return DATA[category].filter(item => {
+        if (!q) return true;
+        return item.word.toLowerCase().includes(q) || 
+               (item.uz && item.uz.toLowerCase().includes(q)) || 
+               (item.ex && item.ex.toLowerCase().includes(q));
+      });
+    }
+
+    // Flashcard ko'rsatish
+    function showFlashcard(obj) {
+      panelContent.innerHTML = '';
+      const flashcard = document.createElement('div');
+      flashcard.className = 'flash';
+      flashcard.innerHTML = `
+        <div style="font-weight:800;font-size:20px;color:#10401f">${obj.word} <span style="font-weight:600;font-size:14px;color:#2f6b48">(${obj.pos})</span></div>
+        <div style="margin-top:6px;color:#3f6b40">${obj.uz}</div>
+        <div style="margin-top:8px;color:#597a56;font-size:13px">${obj.ex}</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button id="playThis" class="btn">🔊 Play</button>
+          <button id="prev" class="btn secondary">‹ Prev</button>
+          <button id="next" class="btn">Next ›</button>
+        </div>
+      `;
+      panelContent.appendChild(flashcard);
+
+      // Current indexni topish
+      if (!filteredList || filteredList.length === 0) {
+        filteredList = getFiltered(currentCategory, searchInput.value);
+      }
+      currentIndex = filteredList.findIndex(x => x.word === obj.word);
+      if (currentIndex < 0) currentIndex = 0;
+
+      // Tugmalarga event listener qo'shish
+      document.getElementById('playThis').addEventListener('click', () => speak(obj.word));
+      document.getElementById('prev').addEventListener('click', () => {
+        currentIndex = (currentIndex - 1 + filteredList.length) % filteredList.length;
+        showFlashcard(filteredList[currentIndex]);
+      });
+      document.getElementById('next').addEventListener('click', () => {
+        currentIndex = (currentIndex + 1) % filteredList.length;
+        showFlashcard(filteredList[currentIndex]);
+      });
+    }
+
+    // View mode o'zgartirish
+    document.getElementById('viewMode').addEventListener('change', (e) => {
+      if (!currentCategory) return;
+      if (e.target.value === 'list') {
+        showListView();
+      } else {
+        showFlashView();
+      }
+    });
+
+    // Flash view ko'rsatish
+    function showFlashView() {
+      filteredList = getFiltered(currentCategory, searchInput.value);
+      if (filteredList.length === 0) {
+        panelContent.innerHTML = '<p style="color:#6b8b63">Flashcards uchun so\'z topilmadi.</p>';
+        return;
+      }
+      currentIndex = 0;
+      showFlashcard(filteredList[currentIndex]);
+    }
+
+    // Qidiruv funksiyasi
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) {
+        renderCards();
+        return;
+      }
+      
+      // Kategoriyalarni filtrlash
+      const results = categoryOrder.map(cat => {
+        const matched = DATA[cat].filter(item => 
+          item.word.toLowerCase().includes(query) || 
+          (item.uz && item.uz.toLowerCase().includes(query)) || 
+          (item.ex && item.ex.toLowerCase().includes(query))
+        );
+        return { cat, matched };
+      }).filter(group => group.matched.length > 0);
+
+      // Natijalarni ko'rsatish
+      categoriesEl.innerHTML = '';
+      results.forEach(group => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${group.cat}</h3>
+          <p>${group.matched.length} matching words found</p>
+          <div class="meta">
+            <span class="tag">${group.matched.length} matches</span>
+            <button class="open" data-cat="${group.cat}">Open</button>
+          </div>
+        `;
+        categoriesEl.appendChild(card);
+      });
+
+      // Yangi open tugmalariga event listener qo'shish
+      document.querySelectorAll('.open').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const category = e.target.getAttribute('data-cat');
+          openPanel(category);
+        });
+      });
+    });
+
+    // Audio funksiyasi
+    function speak(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('Brauzeringiz SpeechSynthesis API ni qo\'llab-quvvatlamaydi.');
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Export funksiyalari
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (!currentCategory) {
+        alert('Iltimos bo\'limni oching.');
+        return;
+      }
+      const list = getFiltered(currentCategory, searchInput.value);
+      if (list.length === 0) {
+        alert('Hech narsa topilmadi.');
+        return;
+      }
+      const rows = [['word', 'uzbek', 'pos', 'example'], ...list.map(w => [w.word, w.uz, w.pos, w.ex])];
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadCSV(csv, `${currentCategory.replace(/\s+/g, '_')}.csv`);
+    });
+
+    document.getElementById('exportAll').addEventListener('click', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let rows = [['category', 'word', 'uzbek', 'pos', 'example']];
+      categoryOrder.forEach(cat => {
+        const list = getFiltered(cat, searchInput.value);
+        list.forEach(w => rows.push([cat, w.word, w.uz, w.pos, w.ex]));
+      });
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadCSV(csv, 'simo_vocabulary_export.csv');
+    });
+
+    function downloadCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Global o'zgaruvchilar
+    let currentCategory = null;
+    let filteredList = [];
+    let currentIndex = 0;
+
+    // Dasturni ishga tushirish
+    renderCards();
+
+    // Klaviatura shortcutlari
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        panel.classList.remove('show');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>

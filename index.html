@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnlyEnglish</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      background-size: 400% 400%;
+      animation: gradientMove 15s ease infinite;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .logo span {
+      background: linear-gradient(to right, #00bfff, #007bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 5%;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(to right, #00bfff, #007bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      line-height: 1.6;
+      opacity: 0.9;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #007bff, #00bfff);
+      color: white;
+      border: none;
+      padding: 16px 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: 0.5s;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 123, 255, 0.6);
+    }
+
+    .start-btn:hover::before {
+      left: 100%;
+    }
+
+    .start-link {
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    /* Subtle floating elements */
+    .floating-elements {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .floating-elements .element {
+      position: absolute;
+      background: rgba(239, 237, 237, 0.1);
+      border-radius: 50%;
+      animation: floatElement 25s linear infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes floatElement {
+      0% { 
+        transform: translateY(0) translateX(0) rotate(0deg) scale(1); 
+        opacity: 0.3; 
+      }
+      50% { 
+        transform: translateY(-50vh) translateX(20px) rotate(180deg) scale(1.1); 
+        opacity: 0.2;
+      }
+      100% { 
+        transform: translateY(-100vh) translateX(-20px) rotate(360deg) scale(1.2); 
+        opacity: 0; 
+      }
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    footer p {
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+
+    footer span {
+      background: linear-gradient(to right, #00bfff, #007bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 600;
+    }
+
+    /* Mobile optimizations */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 20px;
+        padding: 15px 5%;
+      }
+
+      .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav-links a {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+      }
+
+      .start-btn {
+        padding: 14px 32px;
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo {
+        font-size: 1.5rem;
+      }
+
+      .nav-links {
+        gap: 10px;
+      }
+
+      .nav-links a {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .start-btn {
+        padding: 12px 28px;
+        font-size: 1rem;
+      }
+
+      footer p {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">Learnly<span>English</span></div>
+    
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="hero">
+    <!-- Subtle floating elements -->
+    <div class="floating-elements">
+      <div class="element" style="width: 80px; height: 80px; top: 10%; left: 5%; animation-delay: 0s;"></div>
+      <div class="element" style="width: 60px; height: 60px; top: 20%; right: 10%; animation-delay: 5s;"></div>
+      <div class="element" style="width: 100px; height: 100px; bottom: 15%; left: 15%; animation-delay: 10s;"></div>
+      <div class="element" style="width: 70px; height: 70px; bottom: 25%; right: 5%; animation-delay: 15s;"></div>
+      <div class="element" style="width: 90px; height: 90px; top: 40%; left: 20%; animation-delay: 20s;"></div>
+    </div>
+
+    <div class="hero-content">
+      <h1>Master English <br><span>with Confidence</span></h1>
+      <p>
+        LearnlyEnglish helps you improve grammar, build vocabulary, 
+        and speak fluently — all in one interactive platform.
+      </p>
+
+      <!-- Tugma learning.html sahifasiga olib o'tadi -->
+      <a href="learning.html" class="start-link">
+        <button class="start-btn">Start Learning</button>
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 LearnlyEnglish | Created by <span>Mohida</span></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speakly | Speaking Practice</title>
+<style>
+  :root {
+    --main:#ffb3b3;
+    --accent:#ff6666;
+    --dark:#800000;
+    --bg:#fff5f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, var(--main), #ffe6e6);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    max-width: 600px;
+    width: 100%;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    margin: 0;
+    color: var(--dark);
+  }
+  header p {
+    font-size: 0.9rem;
+    color: #6b3030;
+  }
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 600px;
+  }
+  .topic {
+    background: white;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--dark);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .topic:hover, .topic.active {
+    background: var(--accent);
+    color: white;
+  }
+  .speak-box {
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 18px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 5px 20px rgba(255, 100, 100, 0.15);
+    text-align: center;
+  }
+  .mic {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 36px;
+    display: grid;
+    place-items: center;
+    margin: 10px auto;
+    cursor: pointer;
+    transition: 0.2s;
+    border: none;
+  }
+  .mic.recording {
+    background: #ff3333;
+    box-shadow: 0 0 25px rgba(255,0,0,0.4);
+  }
+  .transcript {
+    margin-top: 12px;
+    background: var(--bg);
+    padding: 10px;
+    border-radius: 10px;
+    min-height: 70px;
+    font-size: 0.95rem;
+  }
+  .instructions {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #666;
+    background: #f9f9f9;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  footer {
+    font-size: 0.8rem;
+    color: #884444;
+    margin-top: 20px;
+    text-align: center;
+    max-width: 600px;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    header h1 {
+      font-size: 1.4rem;
+    }
+    .topics {
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+    .topic {
+      padding: 8px;
+      font-size: 0.9rem;
+    }
+    .mic {
+      width: 80px;
+      height: 80px;
+      font-size: 32px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎤 Speakly — Speaking Practice</h1>
+  <p>Select a topic and answer the question to practice speaking!</p>
+</header>
+
+<div class="topics" id="topics">
+  <div class="topic">My Family</div>
+  <div class="topic">My Hobbies</div>
+  <div class="topic">My School</div>
+  <div class="topic">My Daily Routine</div>
+  <div class="topic">My Best Friend</div>
+  <div class="topic">My Favorite Food</div>
+  <div class="topic">My City</div>
+  <div class="topic">My Future Plans</div>
+  <div class="topic">My Pet</div>
+  <div class="topic">My Dream Job</div>
+</div>
+
+<div class="speak-box">
+  <div id="selectedTopic">Select a topic to begin.</div>
+  <div id="question"></div>
+  <div id="mic" class="mic">🎙</div>
+  <div id="status">Idle — tap mic to start speaking</div>
+  <div id="transcript" class="transcript">Your speech will appear here...</div>
+  <div class="instructions" id="instructions">
+    <strong>How to use:</strong> 1. Select a topic 2. Listen to the question 3. Tap mic and speak your answer
+  </div>
+</div>
+
+<footer>Made with ❤️ for English speaking practice</footer>
+
+<script>
+const mic = document.getElementById('mic');
+const transcriptEl = document.getElementById('transcript');
+const statusEl = document.getElementById('status');
+const selectedTopicEl = document.getElementById('selectedTopic');
+const questionEl = document.getElementById('question');
+const instructionsEl = document.getElementById('instructions');
+
+let selectedTopic = '';
+let recognition, listening = false;
+let currentQuestion = '';
+let usedQuestions = []; // Savollar takrorlanmasligi uchun
+let speechSynthesisSupported = false;
+
+// Check if speech synthesis is supported
+if ('speechSynthesis' in window) {
+  speechSynthesisSupported = true;
+  instructionsEl.innerHTML += "<br>Voice feedback is enabled.";
+} else {
+  instructionsEl.innerHTML += "<br>Voice feedback is not supported on your device.";
+}
+
+const topicQuestions = {
+  "My Family": [
+    "How many people are there in your family?",
+    "Who is the most important person for you?",
+    "What do you like to do with your family?",
+    "Do you live with your parents?",
+    "How do you help your family at home?"
+  ],
+  "My Hobbies": [
+    "What is your favorite hobby?",
+    "When did you start your hobby?",
+    "How often do you do your hobby?",
+    "Do you prefer indoor or outdoor hobbies?",
+    "Would you like to try a new hobby?"
+  ],
+  "My School": [
+    "What is the name of your school?",
+    "Who is your favorite teacher?",
+    "What is your favorite subject?",
+    "How do you go to school every day?",
+    "What do you like about your school?"
+  ],
+  "My Daily Routine": [
+    "What time do you wake up in the morning?",
+    "What do you usually have for breakfast?",
+    "When do you do your homework?",
+    "What do you do after school?",
+    "What time do you go to bed?"
+  ],
+  "My Best Friend": [
+    "What is your best friend's name?",
+    "How did you meet your best friend?",
+    "What do you like doing together?",
+    "Why do you like your best friend?",
+    "How often do you see each other?"
+  ],
+  "My Favorite Food": [
+    "What is your favorite food?",
+    "Can you cook it yourself?",
+    "Where do you usually eat it?",
+    "Why do you like it?",
+    "Do you like spicy food?"
+  ],
+  "My City": [
+    "Where do you live?",
+    "What do you like about your city?",
+    "What places are famous in your city?",
+    "Is your city big or small?",
+    "Would you like to live somewhere else?"
+  ],
+  "My Future Plans": [
+    "What do you want to be in the future?",
+    "Where would you like to live?",
+    "Do you want to travel abroad?",
+    "What skills do you want to learn?",
+    "How do you plan to reach your goals?"
+  ],
+  "My Pet": [
+    "Do you have a pet?",
+    "What is your pet's name?",
+    "What do you feed your pet?",
+    "How do you take care of it?",
+    "Why do you like your pet?"
+  ],
+  "My Dream Job": [
+    "What is your dream job?",
+    "Why do you want this job?",
+    "What skills are needed for it?",
+    "Who inspires you in this job?",
+    "Would you like to work abroad?"
+  ]
+};
+
+// Takrorlanmagan savol olish funksiyasi
+function getNewQuestion(topic) {
+  const questions = topicQuestions[topic];
+  const availableQuestions = questions.filter(q => !usedQuestions.includes(q));
+  
+  // Agar barcha savollar ishlatilgan bo'lsa, ro'yxatni tozalaymiz
+  if (availableQuestions.length === 0) {
+    usedQuestions = [];
+    return questions[Math.floor(Math.random() * questions.length)];
+  }
+  
+  const newQuestion = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+  usedQuestions.push(newQuestion);
+  return newQuestion;
+}
+
+document.querySelectorAll('.topic').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.topic').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    selectedTopic = btn.textContent;
+    selectedTopicEl.textContent = "Topic: " + selectedTopic;
+
+    // Yangi mavzu bosilganda usedQuestions ro'yxatini tozalaymiz
+    usedQuestions = [];
+    
+    currentQuestion = getNewQuestion(selectedTopic);
+    questionEl.textContent = "🗣 Question: " + currentQuestion;
+    
+    // Speak the question
+    speak(currentQuestion);
+    
+    // Update instructions
+    instructionsEl.innerHTML = `<strong>How to use:</strong> 1. Topic selected 2. Listen to the question 3. Tap mic and speak your answer`;
+  });
+});
+
+// Speech recognition
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    listening = true;
+    mic.classList.add('recording');
+    statusEl.textContent = "Listening... Speak now!";
+  };
+  recognition.onend = () => {
+    listening = false;
+    mic.classList.remove('recording');
+    statusEl.textContent = "Tap mic to speak again";
+  };
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    transcriptEl.textContent = "You said: " + text;
+    giveFeedback(text);
+  };
+  
+  recognition.onerror = (e) => {
+    console.error("Speech recognition error", e.error);
+    if (e.error === 'not-allowed') {
+      statusEl.textContent = "Microphone access denied. Please allow microphone access.";
+    }
+  };
+} else {
+  transcriptEl.textContent = "Speech Recognition not supported on this device.";
+  instructionsEl.innerHTML += "<br>Speech recognition is not supported on your device.";
+}
+
+mic.addEventListener('click',()=>{
+  if(!selectedTopic){
+    alert("Please select a topic first!");
+    return;
+  }
+  
+  if (!recognition) {
+    alert("Speech recognition is not available on your device.");
+    return;
+  }
+  
+  if(listening) {
+    recognition.stop();
+  } else {
+    // Stop any ongoing speech
+    if (speechSynthesisSupported) {
+      window.speechSynthesis.cancel();
+    }
+    
+    // Start listening
+    recognition.start();
+  }
+});
+
+function giveFeedback(text){
+  const words = text.split(/\s+/).length;
+  let feedback = '';
+  
+  if(words <= 3) {
+    // Qisqa javob - bir xil savolni qaytaramiz
+    feedback = "Try giving a longer answer. Let's try the same question again: " + currentQuestion;
+    speak(feedback);
+    // Savol o'zgarmaydi, bir xil savol qoladi
+  } else {
+    // To'liq javob - YANGI savol beramiz
+    feedback = "Great! You answered very well about " + selectedTopic + "! ";
+    currentQuestion = getNewQuestion(selectedTopic);
+    feedback += "Now, " + currentQuestion;
+    speak(feedback);
+    questionEl.textContent = "🗣 Question: " + currentQuestion;
+  }
+
+  statusEl.textContent = feedback;
+}
+
+function speak(text){
+  if(speechSynthesisSupported){
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel();
+    
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'en-US';
+    msg.rate = 0.95;
+    msg.pitch = 1;
+    
+    // Add event listeners for better UX
+    msg.onstart = function() {
+      statusEl.textContent = "Speaking...";
+    };
+    
+    msg.onend = function() {
+      if (!listening) {
+        statusEl.textContent = "Tap mic to speak again";
+      }
+    };
+    
+    window.speechSynthesis.speak(msg);
+  } else {
+    // If speech synthesis is not supported, just show the text
+    statusEl.textContent = text;
+  }
+}
+</script>
+
+</body>
+</html>

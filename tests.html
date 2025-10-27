@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learnly | Tests</title>
+  <style>
+    :root {
+      --yellow-light: #fff9db;
+      --yellow: #ffe066;
+      --orange: #eae42e;
+      --dark: #736028;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--yellow-light), var(--yellow));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: var(--dark);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--dark);
+    }
+
+    header p {
+      font-size: 1rem;
+      color: #856404;
+    }
+
+    /* CARD GROUPS */
+    .card-group {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(244, 206, 92, 0.2);
+      padding: 20px;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .card-group h2 {
+      text-align: center;
+      color: var(--dark);
+      margin-bottom: 15px;
+    }
+
+    .tests-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .test-card {
+      background: var(--yellow-light);
+      border: 2px solid var(--orange);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      transition: 0.25s;
+    }
+
+    .test-card:hover {
+      background: var(--orange);
+      color: white;
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(255, 187, 0, 0.4);
+    }
+
+    .test-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .test-card p {
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: var(--dark);
+      border: none;
+      color: white;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #372a00;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #7c30ed;
+    }
+
+    /* 📱 RESPONSIVE */
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.6rem;
+      }
+      .test-card {
+        padding: 15px;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🧠 Learnly — Tests</h1>
+    <p>Darajangizni tanlang va ingliz tili testlarini ishlang!</p>
+  </header>
+
+  <!-- Group 1: Boshlang‘ich & O‘rta -->
+  <div class="card-group">
+    <h2>🟢 Boshlang‘ich va O‘rta Darajalar</h2>
+    <div class="tests-container">
+      <div class="test-card">
+        <h3>🟢 Boshlang‘ich (20 ta test)</h3>
+        <p>Ingliz tilining eng sodda so‘z va grammatikasini sinang.</p>
+        <button onclick="startTest('boshlangich.html')">Start Test</button>
+      </div>
+
+      <div class="test-card">
+        <h3>🟡 O‘rta (50 ta test)</h3>
+        <p>O‘rta darajadagi testlar orqali bilimni mustahkamlang.</p>
+        <button onclick="startTest('orta.html')">Start Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group 2: Murakkab & Aralash -->
+  <div class="card-group">
+    <h2>🔴 Murakkab va Aralash Darajalar</h2>
+    <div class="tests-container">
+      <div class="test-card">
+        <h3>🔴 Murakkab (70 ta test)</h3>
+        <p>Qiyinroq savollar bilan o‘zingizni sinang!</p>
+        <button onclick="startTest('murakkab.html')">Start Test</button>
+      </div>
+
+      <div class="test-card">
+        <h3>🌀 Aralash (100 ta test)</h3>
+        <p>Turli darajadagi savollar aralash holatda beriladi.</p>
+        <button onclick="startTest('aralash.html')">Start Test</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Made with 💛 by Mohida</footer>
+
+  <script>
+    function startTest(page) {
+      window.location.href = page;
+    }
+  </script>
+
+</body>
+</html>

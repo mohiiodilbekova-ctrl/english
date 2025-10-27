@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnlyEnglish | Advanced Grammar Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      color: #002244;
+    }
+    .quiz-container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 700px;
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+    .description {
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+    .progress-container {
+      width: 100%;
+      background: #f0f0f0;
+      border-radius: 10px;
+      margin: 15px 0;
+      height: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .progress-text {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+    .timer {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: #ff6b6b;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(255,107,107,0.3);
+    }
+    .question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 25px 0 20px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      font-size: 1rem;
+    }
+    .option:hover {
+      background: #e9ecef;
+      border-color: #667eea;
+    }
+    .option.selected {
+      background: #667eea;
+      color: white;
+      border-color: #5a67d8;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    button {
+      flex: 1;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+    }
+    #nextBtn {
+      background: #667eea;
+      color: white;
+    }
+    #nextBtn:hover {
+      background: #5a67d8;
+    }
+    #prevBtn {
+      background: #6c757d;
+      color: white;
+    }
+    #prevBtn:hover {
+      background: #545b62;
+    }
+    .result {
+      display: none;
+      margin-top: 20px;
+    }
+    .result h2 {
+      font-size: 1.6rem;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    .score {
+      font-size: 1.3rem;
+      margin: 20px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+    }
+    .restart-btn {
+      background: #28a745;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .restart-btn:hover {
+      background: #218838;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .quiz-container { 
+        padding: 20px; 
+        border-radius: 15px; 
+      }
+      h1 { 
+        font-size: 1.5rem; 
+      }
+      .question { 
+        font-size: 1.1rem; 
+      }
+      .option {
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      .buttons {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+      .timer {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin-bottom: 15px;
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div class="timer" id="timer">25:00</div>
+    <h1>Murakkab Grammar Test</h1>
+    <p class="description">70 ta murakkab savol • 25 daqiqa • Yuqori daraja</p>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">Savol 1/70</div>
+    
+    <div id="quiz">
+      <div class="question" id="question">Loading...</div>
+      <div class="options" id="options"></div>
+      <div class="buttons">
+        <button id="prevBtn">Oldingi</button>
+        <button id="nextBtn">Keyingi</button>
+      </div>
+    </div>
+    
+    <div class="result" id="result">
+      <h2>Test yakunlandi! 🎉</h2>
+      <div class="score" id="score"></div>
+      <button class="restart-btn" onclick="restartQuiz()">Qaytadan Boshlash</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // 1-10: Advanced Tenses
+      {
+        question: "1. By the time you ______ this message, I ______ already ______ for Paris.",
+        options: ["receive / will / leave", "will receive / have / left", "receive / will have / left", "are receiving / had / left"],
+        answer: 2
+      },
+      {
+        question: "2. Hardly ______ the house when it ______ to rain heavily.",
+        options: ["I had left / started", "had I left / started", "I left / had started", "did I leave / starts"],
+        answer: 1
+      },
+      {
+        question: "3. No sooner ______ the meeting ______ than the arguments ______.",
+        options: ["had / begun / started", "has / begun / start", "did / begin / had started", "was / beginning / started"],
+        answer: 0
+      },
+      {
+        question: "4. This time next month, we ______ on a tropical beach ______ margaritas.",
+        options: ["will lie / drinking", "will be lying / drinking", "are lying / drink", "lie / to drink"],
+        answer: 1
+      },
+      {
+        question: "5. She ______ constantly ______ about her job since she ______ promoted.",
+        options: ["has / been complaining / was", "is / complaining / has been", "had / complained / was", "was / complaining / had been"],
+        answer: 0
+      },
+      {
+        question: "6. I wish I ______ harder when I ______ the chance.",
+        options: ["worked / had", "had worked / had", "would work / have", "work / would have"],
+        answer: 1
+      },
+      {
+        question: "7. If only she ______ to me earlier, all this confusion ______ avoided.",
+        options: ["listened / could be", "had listened / could have been", "would listen / can be", "listens / could have been"],
+        answer: 1
+      },
+      {
+        question: "8. ______ he more careful, the accident ______.",
+        options: ["Had / would have been avoided", "If / would avoid", "Were / had avoided", "Should / will avoid"],
+        answer: 0
+      },
+      {
+        question: "9. Not until midnight ______ that he ______ his passport at home.",
+        options: ["he realized / had left", "did he realize / had left", "had he realized / left", "he had realized / left"],
+        answer: 1
+      },
+      {
+        question: "10. Little ______ she know that her life ______ about to change forever.",
+        options: ["did / was", "does / is", "had / would be", "/ / is being"],
+        answer: 0
+      },
+
+      // 11-20: Advanced Modals & Conditionals
+      {
+        question: "11. You ______ have told me about the problem earlier; I ______ helped you.",
+        options: ["should / could have", "must / would have", "ought to / might have", "need / should have"],
+        answer: 0
+      },
+      {
+        question: "12. Had I known about the traffic, I ______ an alternative route.",
+        options: ["would take", "would have taken", "will take", "took"],
+        answer: 1
+      },
+      {
+        question: "13. She ______ be at home - her car is in the driveway, but the lights are off.",
+        options: ["must", "can't", "might", "should"],
+        answer: 2
+      },
+      {
+        question: "14. I'd rather you ______ that comment in front of everyone.",
+        options: ["didn't make", "don't make", "won't make", "haven't made"],
+        answer: 0
+      },
+      {
+        question: "15. It's high time we ______ this outdated system.",
+        options: ["change", "changed", "have changed", "will change"],
+        answer: 1
+      },
+      {
+        question: "16. But for your timely intervention, the situation ______ worse.",
+        options: ["would get", "would have gotten", "got", "gets"],
+        answer: 1
+      },
+      {
+        question: "17. You ______ better check the weather forecast before planning the picnic.",
+        options: ["had", "would", "should", "might"],
+        answer: 0
+      },
+      {
+        question: "18. Supposing you ______ the job offer, what ______ you do?",
+        options: ["get / will", "got / would", "had gotten / would have", "get / would"],
+        answer: 1
+      },
+      {
+        question: "19. I ______ sooner die than ______ to their demands.",
+        options: ["would / yield", "will / yielding", "would / yielding", "will / yield"],
+        answer: 0
+      },
+      {
+        question: "20. Come what ______, I ______ stand by your side.",
+        options: ["may / will", "might / would", "will / shall", "should / will"],
+        answer: 0
+      },
+
+      // 21-30: Passive Voice & Causatives
+      {
+        question: "21. The building ______ to be demolished next week.",
+        options: ["is said", "says", "is saying", "has said"],
+        answer: 0
+      },
+      {
+        question: "22. She had her car ______ yesterday after the accident.",
+        options: ["repair", "repaired", "repairing", "to repair"],
+        answer: 1
+      },
+      {
+        question: "23. The manuscript is believed ______ by Shakespeare himself.",
+        options: ["to write", "to be written", "to have been written", "being written"],
+        answer: 2
+      },
+      {
+        question: "24. We'll get the documents ______ by tomorrow morning.",
+        options: ["deliver", "delivered", "delivering", "to deliver"],
+        answer: 1
+      },
+      {
+        question: "25. The new policy is expected ______ significant changes.",
+        options: ["bringing", "to bring", "brought", "bring"],
+        answer: 1
+      },
+      {
+        question: "26. He made his students ______ the entire chapter.",
+        options: ["memorize", "memorized", "memorizing", "to memorize"],
+        answer: 0
+      },
+      {
+        question: "27. The bridge ______ constructed within two years.",
+        options: ["is to be", "is being", "has been", "was to"],
+        answer: 0
+      },
+      {
+        question: "28. I need to have my passport ______ before the trip.",
+        options: ["renew", "renewed", "renewing", "to renew"],
+        answer: 1
+      },
+      {
+        question: "29. The suspect is alleged ______ the crime.",
+        options: ["committing", "to commit", "to have committed", "committed"],
+        answer: 2
+      },
+      {
+        question: "30. Let the work ______ by professionals.",
+        options: ["do", "done", "be done", "to do"],
+        answer: 2
+      },
+
+      // 31-40: Relative Clauses & Connectors
+      {
+        question: "31. The company, ______ headquarters are in London, is expanding globally.",
+        options: ["which", "that", "whose", "where"],
+        answer: 2
+      },
+      {
+        question: "32. It was in 1999 ______ they first met.",
+        options: ["when", "that", "which", "then"],
+        answer: 1
+      },
+      {
+        question: "33. The reason ______ I'm calling is to discuss the proposal.",
+        options: ["because", "why", "for", "that"],
+        answer: 1
+      },
+      {
+        question: "34. ______ was surprising was his complete lack of reaction.",
+        options: ["What", "That", "Which", "It"],
+        answer: 0
+      },
+      {
+        question: "35. She has three brothers, all of ______ are doctors.",
+        options: ["them", "which", "whom", "who"],
+        answer: 2
+      },
+      {
+        question: "36. The day ______ everything changed was Tuesday.",
+        options: ["when", "that", "which", "on which"],
+        answer: 3
+      },
+      {
+        question: "37. ______ I admire most about her is her determination.",
+        options: ["What", "That", "Which", "The thing what"],
+        answer: 0
+      },
+      {
+        question: "38. He's the kind of person ______ will always help others.",
+        options: ["who", "whom", "which", "that"],
+        answer: 3
+      },
+      {
+        question: "39. The house ______ they live needs renovating.",
+        options: ["where", "which", "in that", "that"],
+        answer: 0
+      },
+      {
+        question: "40. Such ______ the circumstances, we had no choice but to proceed.",
+        options: ["were", "was", "are", "being"],
+        answer: 0
+      },
+
+      // 41-50: Inversion & Emphasis
+      {
+        question: "41. Never before ______ such a spectacular performance.",
+        options: ["I have seen", "have I seen", "I saw", "did I see"],
+        answer: 1
+      },
+      {
+        question: "42. So difficult ______ the exam that many students failed.",
+        options: ["it was", "was it", "there was", "was there"],
+        answer: 1
+      },
+      {
+        question: "43. Under no circumstances ______ unauthorized personnel enter this area.",
+        options: ["should", "must", "can", "may"],
+        answer: 0
+      },
+      {
+        question: "44. Not only ______ late, but he also forgot the documents.",
+        options: ["he was", "was he", "did he be", "he did be"],
+        answer: 1
+      },
+      {
+        question: "45. Only when ______ home ______ realize I had left my keys at the office.",
+        options: ["I arrived / I did", "did I arrive / I", "I arrived / did I", "arrived I / did I"],
+        answer: 2
+      },
+      {
+        question: "46. So absorbed ______ in his work that he didn't hear the phone.",
+        options: ["he was", "was he", "he had been", "had he been"],
+        answer: 1
+      },
+      {
+        question: "47. Rarely ______ such dedication in a young employee.",
+        options: ["you see", "do you see", "you saw", "did you saw"],
+        answer: 1
+      },
+      {
+        question: "48. No sooner ______ the solution ______ another problem arose.",
+        options: ["we found / than", "did we find / when", "had we found / than", "we had found / when"],
+        answer: 2
+      },
+      {
+        question: "49. Little ______ that their conversation was being recorded.",
+        options: ["they did suspect", "did they suspect", "suspected they", "they suspected"],
+        answer: 1
+      },
+      {
+        question: "50. Were I ______, I ______ the same thing.",
+        options: ["you / would do", "in your position / will do", "you / will have done", "in your shoes / would have done"],
+        answer: 0
+      },
+
+      // 51-60: Gerunds, Infinitives & Participles
+      {
+        question: "51. I can't help ______ about what might have been.",
+        options: ["thinking", "to think", "think", "having thought"],
+        answer: 0
+      },
+      {
+        question: "52. She is looking forward to ______ her family after so long.",
+        options: ["see", "seeing", "having seen", "be seeing"],
+        answer: 1
+      },
+      {
+        question: "53. The children were made ______ their rooms before going out.",
+        options: ["clean", "to clean", "cleaning", "cleaned"],
+        answer: 1
+      },
+      {
+        question: "54. ______ by the news, she immediately called her family.",
+        options: ["Shocking", "Shocked", "Having shocked", "Being shocked"],
+        answer: 1
+      },
+      {
+        question: "55. It's no use ______ over spilled milk.",
+        options: ["cry", "to cry", "crying", "cried"],
+        answer: 2
+      },
+      {
+        question: "56. He is too young ______ such responsibilities.",
+        options: ["to handle", "handling", "handle", "handled"],
+        answer: 0
+      },
+      {
+        question: "57. ______ the difficult circumstances, they managed to succeed.",
+        options: ["Despite", "Although", "However", "Nevertheless"],
+        answer: 0
+      },
+      {
+        question: "58. I'd rather ______ at home than go to that party.",
+        options: ["stay", "to stay", "staying", "stayed"],
+        answer: 0
+      },
+      {
+        question: "59. The project is worth ______.",
+        options: ["pursuing", "to pursue", "pursue", "pursued"],
+        answer: 0
+      },
+      {
+        question: "60. ______ finished his work, he left the office early.",
+        options: ["Having", "Being", "After", "When"],
+        answer: 0
+      },
+
+      // 61-70: Mixed Advanced Grammar
+      {
+        question: "61. The more I learn, ______ I realize how much I don't know.",
+        options: ["the more", "more", "the most", "most"],
+        answer: 0
+      },
+      {
+        question: "62. Were she ______ here, she ______ what to do.",
+        options: ["/ will know", "to be / would know", "being / knows", "/ knew"],
+        answer: 1
+      },
+      {
+        question: "63. I wish I ______ to your advice when I had the chance.",
+        options: ["listened", "had listened", "would listen", "could listen"],
+        answer: 1
+      },
+      {
+        question: "64. The committee members ______ among themselves for hours.",
+        options: ["have been arguing", "are arguing", "argue", "argued"],
+        answer: 0
+      },
+      {
+        question: "65. ______ all our efforts, we failed to complete the project on time.",
+        options: ["Despite", "Although", "Whereas", "However"],
+        answer: 0
+      },
+      {
+        question: "66. The proposal ______ at the moment requires careful consideration.",
+        options: ["discussing", "being discussed", "discussed", "to discuss"],
+        answer: 1
+      },
+      {
+        question: "67. Hardly ever ______ someone so dedicated to their work.",
+        options: ["you meet", "do you meet", "meet you", "you do meet"],
+        answer: 1
+      },
+      {
+        question: "68. The company is said ______ billions in the merger.",
+        options: ["to lose", "to be losing", "to have lost", "losing"],
+        answer: 2
+      },
+      {
+        question: "69. ______ I had known the truth, I would have acted differently.",
+        options: ["If", "Unless", "Had", "Should"],
+        answer: 2
+      },
+      {
+        question: "70. So complex ______ that even experts struggle to understand it.",
+        options: ["the system is", "is the system", "system is", "the system"],
+        answer: 1
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let time = 1500; // 25 daqiqa
+    let userAnswers = new Array(questions.length).fill(null);
+    
+    const timerElement = document.getElementById('timer');
+    const questionElement = document.getElementById('question');
+    const optionsElement = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const result = document.getElementById('result');
+    const scoreElement = document.getElementById('score');
+    const quiz = document.getElementById('quiz');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    function startTimer() {
+      const countdown = setInterval(() => {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        time--;
+
+        if (time < 0) {
+          clearInterval(countdown);
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      progressText.textContent = `Savol ${currentQuestion + 1}/${questions.length}`;
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionElement.textContent = q.question;
+      optionsElement.innerHTML = "";
+      
+      q.options.forEach((option, index) => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.textContent = option;
+        
+        if (userAnswers[currentQuestion] === index) {
+          div.classList.add("selected");
+        }
+        
+        div.onclick = () => selectOption(index);
+        optionsElement.appendChild(div);
+      });
+      
+      updateProgress();
+      updateButtons();
+    }
+
+    function selectOption(index) {
+      document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+      const selected = document.querySelectorAll('.option')[index];
+      selected.classList.add('selected');
+      userAnswers[currentQuestion] = index;
+    }
+
+    function updateButtons() {
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "Yakunlash" : "Keyingi";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (userAnswers[currentQuestion] === null) {
+        alert("Iltimos, javobni tanlang!");
+        return;
+      }
+      
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+      }
+    });
+
+    function endQuiz() {
+      score = 0;
+      userAnswers.forEach((answer, index) => {
+        if (answer === questions[index].answer) {
+          score++;
+        }
+      });
+      
+      quiz.style.display = "none";
+      result.style.display = "block";
+      const percent = Math.round((score / questions.length) * 100);
+      
+      let message = "";
+      if (percent >= 90) message = "A'lo natija! Siz grammatika ustasisiz! 🌟";
+      else if (percent >= 75) message = "Juda yaxshi! Yuqori darajali bilim. 👍";
+      else if (percent >= 60) message = "Yaxshi natija. Davom eting! 💪";
+      else if (percent >= 45) message = "O'rtacha natija. Mashqni davom eting. 📚";
+      else message = "Murakkab grammatikani qaytadan o'rganish tavsiya etiladi. 🎯";
+      
+      scoreElement.innerHTML = `
+        To'g'ri javoblar: <b>${score}/${questions.length}</b><br>
+        Foiz: <b>${percent}%</b><br><br>
+        ${message}
+      `;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      time = 1500;
+      userAnswers = new Array(questions.length).fill(null);
+      result.style.display = "none";
+      quiz.style.display = "block";
+      loadQuestion();
+      startTimer();
+    }
+
+    loadQuestion();
+    startTimer();
+  </script>
+</body>
+</html>

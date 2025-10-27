@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnlyEnglish | 100 Grammar Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      color: #002244;
+    }
+    .quiz-container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 700px;
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+    .description {
+      color: #666;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+    .difficulty {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .easy { background: #d4edda; color: #155724; }
+    .medium { background: #fff3cd; color: #856404; }
+    .hard { background: #f8d7da; color: #721c24; }
+    .progress-container {
+      width: 100%;
+      background: #f0f0f0;
+      border-radius: 10px;
+      margin: 15px 0;
+      height: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .progress-text {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+    .timer {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: #ff6b6b;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(255,107,107,0.3);
+    }
+    .question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 25px 0 20px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      font-size: 1rem;
+    }
+    .option:hover {
+      background: #e9ecef;
+      border-color: #667eea;
+    }
+    .option.selected {
+      background: #667eea;
+      color: white;
+      border-color: #5a67d8;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    button {
+      flex: 1;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+    }
+    #nextBtn {
+      background: #667eea;
+      color: white;
+    }
+    #nextBtn:hover {
+      background: #5a67d8;
+    }
+    #prevBtn {
+      background: #6c757d;
+      color: white;
+    }
+    #prevBtn:hover {
+      background: #545b62;
+    }
+    .result {
+      display: none;
+      margin-top: 20px;
+    }
+    .result h2 {
+      font-size: 1.6rem;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    .score {
+      font-size: 1.3rem;
+      margin: 20px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 15px;
+    }
+    .restart-btn {
+      background: #28a745;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .restart-btn:hover {
+      background: #218838;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .quiz-container { 
+        padding: 20px; 
+        border-radius: 15px; 
+      }
+      h1 { 
+        font-size: 1.5rem; 
+      }
+      .question { 
+        font-size: 1.1rem; 
+      }
+      .option {
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      .buttons {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+      .timer {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin-bottom: 15px;
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div class="timer" id="timer">30:00</div>
+    <h1>100 ta Grammar Test</h1>
+    <p class="description">Aralash darajali • 30 daqiqa • 24 ta mavzu</p>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">Savol 1/100</div>
+    
+    <div id="quiz">
+      <div id="difficultyIndicator"></div>
+      <div class="question" id="question">Loading...</div>
+      <div class="options" id="options"></div>
+      <div class="buttons">
+        <button id="prevBtn">Oldingi</button>
+        <button id="nextBtn">Keyingi</button>
+      </div>
+    </div>
+    
+    <div class="result" id="result">
+      <h2>Test yakunlandi! 🎉</h2>
+      <div class="score" id="score"></div>
+      <button class="restart-btn" onclick="restartQuiz()">Qaytadan Boshlash</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // 1-20: OSON (Boshlang'ich)
+      {
+        question: "1. I ______ a student.",
+        options: ["am", "is", "are", "be"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "2. She ______ two brothers.",
+        options: ["have", "has", "having", "had"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "3. We ______ to school every day.",
+        options: ["go", "goes", "going", "went"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "4. ______ you like coffee?",
+        options: ["Do", "Does", "Are", "Is"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "5. There ______ many books on the table.",
+        options: ["is", "are", "am", "be"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "6. I can ______ English.",
+        options: ["speak", "speaks", "speaking", "spoke"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "7. They ______ watching TV now.",
+        options: ["is", "are", "am", "be"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "8. This is ______ book.",
+        options: ["my", "I", "me", "mine"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "9. She ______ to music every evening.",
+        options: ["listen", "listens", "listening", "listened"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "10. ______ is your name?",
+        options: ["What", "Who", "Where", "When"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "11. I have ______ apple.",
+        options: ["a", "an", "the", "-"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "12. He ______ play football yesterday.",
+        options: ["don't", "doesn't", "didn't", "isn't"],
+        answer: 2,
+        difficulty: "easy"
+      },
+      {
+        question: "13. We ______ in London last year.",
+        options: ["live", "lives", "lived", "living"],
+        answer: 2,
+        difficulty: "easy"
+      },
+      {
+        question: "14. ______ there any milk in the fridge?",
+        options: ["Is", "Are", "Am", "Be"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "15. She is ______ than her sister.",
+        options: ["tall", "taller", "tallest", "more tall"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "16. I ______ up early tomorrow.",
+        options: ["will get", "get", "got", "getting"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "17. They have ______ friends.",
+        options: ["much", "many", "a lot", "lots"],
+        answer: 1,
+        difficulty: "easy"
+      },
+      {
+        question: "18. The cat is ______ the table.",
+        options: ["on", "in", "at", "by"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "19. I ______ never been to Paris.",
+        options: ["have", "has", "had", "am"],
+        answer: 0,
+        difficulty: "easy"
+      },
+      {
+        question: "20. ______ you help me, please?",
+        options: ["Can", "Do", "Are", "Have"],
+        answer: 0,
+        difficulty: "easy"
+      },
+
+      // 21-50: O'RTA (Intermediate)
+      {
+        question: "21. If I ______ you, I would study more.",
+        options: ["am", "was", "were", "be"],
+        answer: 2,
+        difficulty: "medium"
+      },
+      {
+        question: "22. She ______ working here since 2010.",
+        options: ["has been", "have been", "is", "was"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "23. By next year, I ______ English for 5 years.",
+        options: ["will study", "will be studying", "will have studied", "study"],
+        answer: 2,
+        difficulty: "medium"
+      },
+      {
+        question: "24. The book ______ I bought yesterday is very interesting.",
+        options: ["who", "which", "whom", "whose"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "25. He ______ rather stay home than go out.",
+        options: ["would", "should", "could", "might"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "26. I wish I ______ more time.",
+        options: ["have", "had", "would have", "will have"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "27. She made me ______ the dishes.",
+        options: ["wash", "to wash", "washing", "washed"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "28. Neither of the students ______ the answer.",
+        options: ["know", "knows", "knowing", "have known"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "29. I'm looking forward to ______ you.",
+        options: ["see", "seeing", "saw", "seen"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "30. Had I known, I ______ helped you.",
+        options: ["will", "would", "would have", "had"],
+        answer: 2,
+        difficulty: "medium"
+      },
+      {
+        question: "31. The test was ______ than I expected.",
+        options: ["more difficult", "difficulter", "most difficult", "difficultest"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "32. She ______ have called me; I was waiting for her call.",
+        options: ["should", "must", "could", "would"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "33. I'll call you as soon as I ______ home.",
+        options: ["get", "will get", "got", "am getting"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "34. He denied ______ the money.",
+        options: ["take", "to take", "taking", "took"],
+        answer: 2,
+        difficulty: "medium"
+      },
+      {
+        question: "35. If it ______ tomorrow, we'll cancel the picnic.",
+        options: ["rains", "will rain", "rained", "would rain"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "36. She's used to ______ early.",
+        options: ["get up", "getting up", "got up", "gets up"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "37. The movie was ______ boring that I fell asleep.",
+        options: ["so", "such", "too", "very"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "38. I'll have my car ______ tomorrow.",
+        options: ["fix", "fixed", "fixing", "to fix"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "39. Not only ______ smart, but she's also kind.",
+        options: ["she is", "is she", "does she", "she does"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "40. You'd better ______ your homework now.",
+        options: ["do", "to do", "doing", "did"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "41. She ______ have taken the job; it was a great opportunity.",
+        options: ["should", "must", "could", "would"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "42. The report needs ______ by Friday.",
+        options: ["complete", "completed", "completing", "to complete"],
+        answer: 2,
+        difficulty: "medium"
+      },
+      {
+        question: "43. Hardly ______ I arrived when the phone rang.",
+        options: ["had", "have", "did", "was"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "44. I'd rather you ______ here earlier.",
+        options: ["come", "came", "have come", "will come"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "45. Such ______ the situation, we had to act quickly.",
+        options: ["was", "is", "were", "are"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "46. No sooner ______ I left than it started raining.",
+        options: ["had", "have", "did", "was"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "47. She speaks ______ she knows everything.",
+        options: ["as if", "like", "as", "so that"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "48. The more I study, ______ I realize how much I don't know.",
+        options: ["the more", "more", "the most", "most"],
+        answer: 0,
+        difficulty: "medium"
+      },
+      {
+        question: "49. It's time we ______ a decision.",
+        options: ["make", "made", "will make", "have made"],
+        answer: 1,
+        difficulty: "medium"
+      },
+      {
+        question: "50. I object to ______ treated like a child.",
+        options: ["be", "being", "been", "is"],
+        answer: 1,
+        difficulty: "medium"
+      },
+
+      // 51-80: QIYIN (Advanced)
+      {
+        question: "51. ______ all our efforts, we failed to complete the project.",
+        options: ["Despite", "Although", "Whereas", "However"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "52. The proposal ______ at the moment requires careful consideration.",
+        options: ["discussing", "being discussed", "discussed", "to discuss"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "53. Not until she apologized ______ to speak to her again.",
+        options: ["I decided", "did I decide", "I had decided", "had I decided"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "54. So absorbed ______ in his work that he didn't notice the time.",
+        options: ["he was", "was he", "he had been", "had he been"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "55. Were she ______, she ______ exactly what to do.",
+        options: ["here / would know", "to be here / will know", "here / will know", "to be here / would have known"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "56. The company is said ______ millions in the deal.",
+        options: ["to lose", "to be losing", "to have lost", "losing"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "57. ______ I had known the truth, I would have acted differently.",
+        options: ["If", "Unless", "Had", "Should"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "58. So complex ______ that even experts struggle with it.",
+        options: ["the system is", "is the system", "system is", "the system"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "59. Little ______ she realize how much her life was about to change.",
+        options: ["did", "does", "had", "has"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "60. Under no circumstances ______ to reveal the secret.",
+        options: ["you are", "are you", "you should", "should you"],
+        answer: 3,
+        difficulty: "hard"
+      },
+      {
+        question: "61. The building ______ to be the oldest in the city.",
+        options: ["is said", "says", "is saying", "has said"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "62. ______ finished the report, he left the office.",
+        options: ["Having", "Being", "After", "When"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "63. But for your help, I ______ succeeded.",
+        options: ["would not have", "will not have", "did not have", "had not"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "64. The committee members ______ among themselves for hours.",
+        options: ["have been arguing", "are arguing", "argue", "argued"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "65. Rarely ______ such dedication in a young employee.",
+        options: ["you see", "do you see", "you saw", "did you saw"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "66. The suspect is alleged ______ the crime.",
+        options: ["committing", "to commit", "to have committed", "committed"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "67. ______ I admire most is her honesty.",
+        options: ["What", "That", "Which", "The thing what"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "68. Come what ______, I'll always support you.",
+        options: ["may", "might", "will", "should"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "69. The project is worth ______.",
+        options: ["pursuing", "to pursue", "pursue", "pursued"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "70. ______ he more experienced, he would have gotten the job.",
+        options: ["Were", "Had", "Should", "Would"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "71. The children were made ______ their rooms.",
+        options: ["clean", "to clean", "cleaning", "cleaned"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "72. It's no use ______ about past mistakes.",
+        options: ["worry", "to worry", "worrying", "worried"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "73. The man ______ car was stolen reported to police.",
+        options: ["whose", "who", "which", "whom"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "74. I'd sooner ______ than lie.",
+        options: ["die", "to die", "dying", "died"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "75. The bridge ______ by next month.",
+        options: ["will be completed", "will have been completed", "is completed", "completes"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "76. ______ the weather improves, we'll have to cancel.",
+        options: ["Unless", "If", "Whether", "Despite"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "77. She speaks ______ native speaker.",
+        options: ["as if she were a", "like she is a", "as she is a", "like she was a"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "78. The harder you work, ______ you'll succeed.",
+        options: ["the more", "more", "the most", "most"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "79. I wish I ______ to your advice.",
+        options: ["listened", "had listened", "would listen", "could listen"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "80. Let the matter ______.",
+        options: ["drop", "dropped", "be dropped", "to drop"],
+        answer: 2,
+        difficulty: "hard"
+      },
+
+      // 81-100: MURAKKAB (Expert)
+      {
+        question: "81. No sooner ______ than he regretted his words.",
+        options: ["he had spoken", "had he spoken", "he spoke", "did he speak"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "82. Such ______ the demand that we couldn't keep up.",
+        options: ["was", "is", "were", "are"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "83. The proposal, ______ carefully considered, was rejected.",
+        options: ["though", "although", "despite", "however"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "84. ______ I known, I would have warned you.",
+        options: ["Had", "If", "Were", "Should"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "85. The company is believed ______ significant losses.",
+        options: ["to sustain", "to have sustained", "sustaining", "sustained"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "86. Not for one moment ______ that I would fail.",
+        options: ["I doubted", "did I doubt", "I had doubted", "had I doubted"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "87. The building is scheduled ______ next year.",
+        options: ["for demolition", "to demolish", "to be demolished", "demolishing"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "88. So intricate ______ that it took years to complete.",
+        options: ["the design was", "was the design", "design was", "the design"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "89. Were the situation ______, we would act differently.",
+        options: ["to arise", "arising", "arose", "arisen"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "90. The manuscript is thought ______ in the 15th century.",
+        options: ["to write", "to be written", "to have been written", "being written"],
+        answer: 2,
+        difficulty: "hard"
+      },
+      {
+        question: "91. Never before ______ such a complex problem.",
+        options: ["I have encountered", "have I encountered", "I encountered", "did I encounter"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "92. The contract is subject ______ approval.",
+        options: ["to", "for", "with", "by"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "93. Little ______ how much their support meant to me.",
+        options: ["they knew", "did they know", "they had known", "had they known"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "94. The decision having been made, we ______ proceed.",
+        options: ["could", "were able to", "had to", "must"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "95. ______ the circumstances, we did remarkably well.",
+        options: ["Considering", "Despite", "Although", "Whereas"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "96. The project is bound ______ success.",
+        options: ["to", "for", "with", "by"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "97. Not a single word ______ during the entire meeting.",
+        options: ["he spoke", "did he speak", "spoke he", "he did speak"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "98. The agreement is likely ______ signed tomorrow.",
+        options: ["to be", "being", "be", "been"],
+        answer: 0,
+        difficulty: "hard"
+      },
+      {
+        question: "99. So convincing ______ that everyone believed him.",
+        options: ["his argument was", "was his argument", "argument was", "his argument"],
+        answer: 1,
+        difficulty: "hard"
+      },
+      {
+        question: "100. Were I ______ choose, I'd take the blue one.",
+        options: ["to", "for", "with", "by"],
+        answer: 0,
+        difficulty: "hard"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let time = 1800; // 30 daqiqa
+    let userAnswers = new Array(questions.length).fill(null);
+    
+    const timerElement = document.getElementById('timer');
+    const questionElement = document.getElementById('question');
+    const optionsElement = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const result = document.getElementById('result');
+    const scoreElement = document.getElementById('score');
+    const quiz = document.getElementById('quiz');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const difficultyIndicator = document.getElementById('difficultyIndicator');
+
+    function startTimer() {
+      const countdown = setInterval(() => {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        time--;
+
+        if (time < 0) {
+          clearInterval(countdown);
+          endQuiz();
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      progressText.textContent = `Savol ${currentQuestion + 1}/${questions.length}`;
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      questionElement.textContent = q.question;
+      optionsElement.innerHTML = "";
+      
+      // Difficulty ko'rsatkichini yangilash
+      difficultyIndicator.innerHTML = `<span class="difficulty ${q.difficulty}">${q.difficulty.toUpperCase()}</span>`;
+      
+      q.options.forEach((option, index) => {
+        const div = document.createElement("div");
+        div.classList.add("option");
+        div.textContent = option;
+        
+        if (userAnswers[currentQuestion] === index) {
+          div.classList.add("selected");
+        }
+        
+        div.onclick = () => selectOption(index);
+        optionsElement.appendChild(div);
+      });
+      
+      updateProgress();
+      updateButtons();
+    }
+
+    function selectOption(index) {
+      document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+      const selected = document.querySelectorAll('.option')[index];
+      selected.classList.add('selected');
+      userAnswers[currentQuestion] = index;
+    }
+
+    function updateButtons() {
+      prevBtn.disabled = currentQuestion === 0;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "Yakunlash" : "Keyingi";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (userAnswers[currentQuestion] === null) {
+        alert("Iltimos, javobni tanlang!");
+        return;
+      }
+      
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion();
+      }
+    });
+
+    function endQuiz() {
+      score = 0;
+      userAnswers.forEach((answer, index) => {
+        if (answer === questions[index].answer) {
+          score++;
+        }
+      });
+      
+      quiz.style.display = "none";
+      result.style.display = "block";
+      const percent = Math.round((score / questions.length) * 100);
+      
+      let message = "";
+      if (percent >= 90) message = "A'lo natija! Siz grammatika ustasisiz! 🌟";
+      else if (percent >= 75) message = "Juda yaxshi! Yuqori darajali bilim. 👍";
+      else if (percent >= 60) message = "Yaxshi natija. Davom eting! 💪";
+      else if (percent >= 45) message = "O'rtacha natija. Mashqni davom eting. 📚";
+      else message = "Grammatikani qaytadan o'rganish tavsiya etiladi. 🎯";
+      
+      scoreElement.innerHTML = `
+        To'g'ri javoblar: <b>${score}/${questions.length}</b><br>
+        Foiz: <b>${percent}%</b><br><br>
+        ${message}
+      `;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      time = 1800;
+      userAnswers = new Array(questions.length).fill(null);
+      result.style.display = "none";
+      quiz.style.display = "block";
+      loadQuestion();
+      startTimer();
+    }
+
+    loadQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
